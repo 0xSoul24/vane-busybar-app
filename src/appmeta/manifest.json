@@ -1,0 +1,9 @@
+{
+  "format_version": 1,
+  "id": "app.0xsoul.vane-busybar",
+  "name": "Vane",
+  "version": "0.1.0",
+  "api_version": "27.12.0",
+  "description": "BUSY Bar integration for Vane: A plugin-suite that provides many immersive and lore-friendly additions to vanilla Minecraft.",
+  "author": "0xSoul"
+}
