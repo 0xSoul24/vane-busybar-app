@@ -82,17 +82,27 @@ When in doubt, choose the cheaper option: a slower refresh, fewer requests, less
 ## Display, input and settings
 
 - The screen is 72×16 pixels. Build a tree with `row`, `column` and `stack` from `@busy-app/busy-lib`, render it with `render()`, and send the elements with `device.DisplayDraw({ application_name: APP, priority: 50, elements })`. Use `manifest.id` as `APP`.
+- `device` (`@shared/device`) is a small client for the endpoints this app calls, with busy-lib's method names. busy-lib's full `BusyBar` client is not imported: compiled scripts live in the app heap, and it took a large share of the 128 KiB. Add a method there when the app needs another endpoint; apps may only call the endpoints listed in the firmware's JavaScript Applications documentation.
+- Apps cannot upload assets. Images that only exist at runtime are drawn as inline `xpmbitmap` elements (XPM2, at most 32 colours), as `src/layout.ts` does.
 - Give every element a stable `id`. The device replaces elements with the same id, so only changed elements need to be sent.
 - Remove elements that disappear with `device.DisplayClear({ application_name: APP, element_ids: [...] })`.
 - `priority` is 1–100. Keep it at 50 unless the app deliberately needs to take the screen from another one.
 - Colors are `#RRGGBBAA`.
 - `listen("input", handler)` delivers `ok`, `start` and `back` with a `press`, `release`, `short`, `long` or `repeat` action, and `encoder` with a direction and a `delta` of `1` or `-1`. It returns an unbind function.
 - **Use `short` as the default button action, not `press`.** `short` fires once, after a normal press and release; `press` fires immediately on key down and is followed by `short` on release, so treating `press` as a tap reacts before the gesture is complete and can double-fire. Use `long` and `repeat` for hold gestures, and `press`/`release` only when the down and up edges matter.
-- Settings are described in `src/appmeta/settings.json`. Read them with `loadValues()` from `@shared/settings` and fall back to the defaults in code when it returns `null`; persist with `saveValues()`. Do not put secrets in settings files.
+- Settings are described in `src/appmeta/settings.json`. Read them with `loadValues(APP)` from `@shared/settings` and fall back to the defaults in code when it returns `null`; persist with `saveValues()`. Do not put secrets in settings files.
 
 ## Code rules
 
 - The runtime is not Node.js and not a browser: no `fs`, `path`, `process`, `document` or `window`. `console`, `fetch` with `Request`/`Response`/`Headers`/`URL`, timers, `localStorage`, `Date`, `JSON` and standard ECMAScript are available.
+- Gaps found on the device (firmware 1.3.1, API 27.14.0); keep to these until the firmware changes:
+  - Log with `console.error` only: `console.warn` does not exist (calling it throws "Expected a function"), and `console.log` does not reach the device log.
+  - Never leave a body reader's `read()` pending when the app may quit: the firmware reboots the Bar if an app ends with one outstanding, whether it quits itself or is closed (long BACK, selector, `app stop`). Read bodies with `text()`, `json()` or `arrayBuffer()`, which are safe.
+  - A `fetch` that receives nothing for 5 s fails with "Inactivity timeout" (`FETCH_INACTIVITY_TIMEOUT_MS` in the firmware's `lib/fetch`); `text()` then rejects and drops what it had. Long-lived streams are not possible; poll with responses that end.
+  - `AbortController` exists but `abort()` throws, so requests cannot be cancelled; bound waits with a timer instead.
+  - Do not pass `undefined` in `fetch` options (`headers: undefined`, `body: undefined`); leave the key out.
+  - There is no `TextDecoder`, `TextEncoder`, `atob`, `btoa`, `crypto` or `queueMicrotask`.
+  - Timers run on wall time while the app's thread is busy: a few seconds of work (decoding an image) fires every timer that came due meanwhile.
 - `localStorage` persists small values per app, but every `setItem` rewrites the whole store to flash. Keep values small and writes rare; use `@shared/settings` for user-visible settings.
 - `src/` is the app and the only folder the build scans. `shared/` holds app-level helpers imported as `@shared/*`. The entry point must stay named `main.ts` or `main.js`.
 - TypeScript is strict when the app is written in `.ts`; run `bun run typecheck`. The entry point may be plain JavaScript (`src/main.js`) instead.
@@ -104,9 +114,10 @@ When in doubt, choose the cheaper option: a slower refresh, fewer requests, less
 
 ## Before finishing
 
-Run `bun run typecheck` and `bun run build`, then check:
+Run `bun run typecheck`, `bun run test` and `bun run build`, then check:
 
 - [ ] The app quits cleanly when `back` (or the app's quit action) is used: no timer or listener outlives it.
+- [ ] No body reader is ever left with a `read()` pending.
 - [ ] No path leaks an interval, timeout or listener; errors do not leave timers running.
 - [ ] Memory use is bounded: no unbounded caches, buffers or per-frame copies.
 - [ ] Button activation uses `short`, not `press`; holds use `long` and `repeat`.

@@ -1,0 +1,14 @@
+{
+  "format_version": 1,
+  "version": 1,
+  "fields": {
+    "pairing": {
+      "type": "string",
+      "label": "Pairing string",
+      "description": "The whole line /busybar link shows in game. The server's Tls must be keystore or off.",
+      "default": "",
+      "max_length": 255,
+      "sensitive": true
+    }
+  }
+}

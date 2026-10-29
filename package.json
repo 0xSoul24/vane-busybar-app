@@ -2,11 +2,12 @@
   "name": "vane-busybar",
   "private": true,
   "version": "0.1.0",
-  "description": "BUSY Bar integration for Vane: A plugin-suite that provides many immersive and lore-friendly additions to vanilla Minecraft.",
+  "description": "Shows your vane Minecraft server on the BUSY Bar: players, world clock, bedtime, regions and alerts from the vane-busybar plugin.",
   "author": "0xSoul",
   "type": "module",
   "scripts": {
     "typecheck": "tsc",
+    "test": "bun test",
     "build": "busy-cli build",
     "app:install": "busy-cli app install",
     "app:uninstall": "busy-cli app uninstall",

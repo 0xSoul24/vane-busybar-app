@@ -3,7 +3,7 @@
   "id": "app.0xsoul.vane-busybar",
   "name": "Vane",
   "version": "0.1.0",
-  "api_version": "27.12.0",
-  "description": "BUSY Bar integration for Vane: A plugin-suite that provides many immersive and lore-friendly additions to vanilla Minecraft.",
+  "api_version": "27.14.0",
+  "description": "Shows your vane Minecraft server on the BUSY Bar: players, world clock, bedtime, regions and alerts from the vane-busybar plugin.",
   "author": "0xSoul"
 }

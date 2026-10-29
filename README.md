@@ -1,8 +1,43 @@
 # Vane Busy Bar
 
-BUSY Bar integration for Vane: A plugin-suite that provides many immersive and lore-friendly additions to vanilla Minecraft.
+Shows your [vane](https://github.com/oddlama/vane) Minecraft server on a [BUSY Bar](https://busy.bar), running on the Bar itself. It replaces the Python bridge (`barmc`) that ships with the `vane-busybar` plugin: no computer has to run next to the Bar. The screens, alerts, focus mode and controls are ported from the bridge's `state.py`.
 
-A JavaScript app for the BUSY Bar, generated from the BUSY JS app template.
+```
+Paper + vane-busybar ◀──polls (Wi-Fi)── this app, on the BUSY Bar
+                     ◀──requests────────
+```
+
+## Setup
+
+1. **The server needs vane-busybar with poll mode** (`GET /events?poll`). Older versions only offer the event stream, which the Bar's firmware cannot hold open; the app then shows `UPDATE VANE`.
+2. **The server's `Tls` must be `acme`, `keystore` or `off`.** The Bar only trusts certificates from public certificate authorities and cannot pin a key, so it rejects the self-signed certificate of the default `Tls: auto` and the app shows `TLS AUTO / NOT SUPPORTED`. On a public server with a domain, `acme` is simplest: the plugin gets and renews a Let's Encrypt certificate itself, as long as port 80 of the domain reaches its `AcmeChallengePort`. `keystore` takes a certificate you manage yourself, and `off` suits a LAN or a TLS reverse proxy. See TLS in the plugin's `Module.md`.
+3. Install the app (see [Getting started](#getting-started)), run `/busybar link` in game, and paste the whole pairing string into the app's **Pairing string** setting, from the Bar's web interface or the BUSY app. Without `#sha256=` it looks like `<token>@mc.example.com:9123`, or `http://<token>@192.168.1.10:9123` with `Tls: off`.
+
+Treat the pairing string like a password: it lets anyone read your events and switch your focus mode on that server. The setting is masked in the UI.
+
+## What the Bar shows
+
+Idle screens rotate every 5 seconds; the wheel flips through them: players online and TPS (with the server icon), the world clock, bedtime, a slime chunk you stand in, and your current region. An autostop countdown, focus mode and a stopped server pin their own screen.
+
+Events appear as alerts on top, most important first: joins and quits with the player's face, advancements, portals, night skips, lag, visitors in your regions, autostop. More than three of a kind within 5 seconds fold into one counting card.
+
+| Control | Does |
+|---|---|
+| OK | aborts a pending autostop, if you may; otherwise dismisses the alert |
+| BACK | dismisses the alert; with none on screen, leaves the app |
+| START | switches focus mode: the server tags you `[Busy]`, and only critical alerts get through |
+| Wheel | flips through the idle screens |
+
+Moving the selector to BUSY closes the app, since the firmware shows its own BUSY screen; switch focus mode with START, or with `/busybar busy` in game.
+
+## How it differs from the bridge
+
+The Bar's firmware (tested on 1.3.1, API 27.14.0) shapes a few choices; see the comments in `src/stream.ts` and `src/png.ts`:
+
+- **Polling instead of a stream.** The firmware ends any `fetch` that receives nothing for 5 seconds, and it reboots the Bar when an app is quit while a body reader's `read()` is pending. So the app never opens a reader: it polls the plugin, which answers at once when events are queued and after 3 seconds otherwise, and reads each answer whole with `text()`. Events between polls wait on the server, so none are lost.
+- **No key pinning**, hence `Tls: keystore` or `off` (above).
+- **Images.** Apps cannot upload assets to the Bar, so every icon is sent inline as an XPM bitmap. Player faces and the server icon are decoded from PNG on the Bar and reduced to 31 colours; the decoded server icon is kept in `localStorage` per ETag, since decoding takes the Bar about three seconds.
+- **No progress bars**, like the bridge's Bar output: countdowns are text.
 
 ## Getting started
 
@@ -76,6 +111,7 @@ Use `short` as the default action for a button press: it fires once, after a nor
 | `bun run build --bundle` | inlines every module into one `main.js` |
 | `bun run build --addr <host>` | sets the BUSY Bar address the app connects to, `localhost` by default |
 | `bun run typecheck` | type-checks the app |
+| `bun run test` | runs the tests in `tests/` with Bun, off the device |
 | `bun run app:install` | installs `dist/app.0xsoul.vane-busybar.tgz` on the BUSY Bar; build it first with `bun run build` |
 | `bun run app:uninstall` | removes the app from the BUSY Bar, keeping its settings |
 | `bun run app:run` | launches the installed app |
@@ -134,7 +170,7 @@ To give the app a settings screen, add `src/appmeta/settings.json` describing th
 ```ts
 import { loadValues } from "@shared/settings";
 
-const values = await loadValues();
+const values = await loadValues(manifest.id);
 ```
 
-`loadValues()` returns `null` when nothing is stored yet — use the defaults.
+`loadValues()` returns `null` when nothing is stored yet — use the defaults. Without the runtime's `Settings` global it reads `GET /api/apps/settings`, the one settings endpoint apps may call.
