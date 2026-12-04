@@ -10,8 +10,18 @@ Paper + vane-busybar ◀──polls (Wi-Fi)── this app, on the BUSY Bar
 ## Setup
 
 1. **The server needs vane-busybar with poll mode** (`GET /events?poll`). Older versions only offer the event stream, which the Bar's firmware cannot hold open; the app then shows `UPDATE VANE`.
-2. **The server's `Tls` must be `acme`, `keystore` or `off`.** The Bar only trusts certificates from public certificate authorities and cannot pin a key, so it rejects the self-signed certificate of the default `Tls: auto` and the app shows `TLS AUTO / NOT SUPPORTED`. On a public server with a domain, `acme` is simplest: the plugin gets and renews a Let's Encrypt certificate itself, as long as port 80 of the domain reaches its `AcmeChallengePort`. `keystore` takes a certificate you manage yourself, and `off` suits a LAN or a TLS reverse proxy. See TLS in the plugin's `Module.md`.
-3. Install the app (see [Getting started](#getting-started)), run `/busybar link` in game, and paste the whole pairing string into the app's **Pairing string** setting, from the Bar's web interface or the BUSY app. Without `#sha256=` it looks like `<token>@mc.example.com:9123`, or `http://<token>@192.168.1.10:9123` with `Tls: off`.
+2. **The server's `Tls` must be `keystore` or `off`.** The Bar only trusts certificates from public certificate authorities and cannot pin a key, so it rejects the self-signed certificate of the default `Tls: auto` and the app shows `TLS AUTO / NOT SUPPORTED`. On a public server with a domain, `off` behind a TLS reverse proxy such as Caddy is simplest: the proxy gets and renews a Let's Encrypt certificate and forwards to the plugin on localhost. `keystore` takes a certificate you manage yourself. See TLS in the plugin's `Module.md`.
+3. Install the app (see [Getting started](#getting-started)), run `/busybar link` in game, and paste the whole pairing string into the app's **Pairing string** setting, from the Bar's web interface or the BUSY app. Behind a reverse proxy it looks like `<token>@mc.example.com`; with `Tls: off` on a LAN, `http://<token>@192.168.1.10:9123`.
+
+### Behind a Velocity proxy
+
+On a network running [vane-velocity](https://github.com/oddlama/vane), the proxy serves the Bar for every server, so one pairing follows the player across servers. The [minecraft-server](https://github.com/oddlama/minecraft-server) installer sets this up when you give it a domain:
+
+- vane-velocity's `config.toml` `[BusyBar]`: `Enabled = true`, `Bind = "127.0.0.1"`, `Port = 9123`, `Tls = "off"`, `PublicUrl = "https://mc.example.com"`.
+- Caddy serves `mc.example.com` on port 443 with `reverse_proxy 127.0.0.1:9123`.
+- Each server's vane-busybar config points `ProxyLinkAddress` at the proxy's `[BusyBar.Link]`, with the same secret.
+
+Run `/busybar link` on the proxy (any server, while connected through it); its pairing string is `<token>@mc.example.com`.
 
 Treat the pairing string like a password: it lets anyone read your events and switch your focus mode on that server. The setting is masked in the UI.
 
@@ -35,7 +45,7 @@ Moving the selector to BUSY closes the app, since the firmware shows its own BUS
 The Bar's firmware (tested on 1.3.1, API 27.14.0) shapes a few choices; see the comments in `src/stream.ts` and `src/png.ts`:
 
 - **Polling instead of a stream.** The firmware ends any `fetch` that receives nothing for 5 seconds, and it reboots the Bar when an app is quit while a body reader's `read()` is pending. So the app never opens a reader: it polls the plugin, which answers at once when events are queued and after 3 seconds otherwise, and reads each answer whole with `text()`. Events between polls wait on the server, so none are lost.
-- **No key pinning**, hence `Tls: keystore` or `off` (above).
+- **No key pinning**, hence `Tls: keystore` or `off`, usually behind a TLS reverse proxy (above).
 - **Images.** Apps cannot upload assets to the Bar, so every icon is sent inline as an XPM bitmap. Player faces and the server icon are decoded from PNG on the Bar and reduced to 31 colours; the decoded server icon is kept in `localStorage` per ETag, since decoding takes the Bar about three seconds.
 - **No progress bars**, like the bridge's Bar output: countdowns are text.
 
