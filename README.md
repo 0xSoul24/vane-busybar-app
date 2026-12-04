@@ -40,6 +40,28 @@ Events appear as alerts on top, most important first: joins and quits with the p
 
 Moving the selector to BUSY closes the app, since the firmware shows its own BUSY screen; switch focus mode with START, or with `/busybar busy` in game.
 
+## Troubleshooting
+
+The app logs the reason with `console.error`; the Bar's screen shows a short version.
+
+| Screen | Meaning | Fix |
+|---|---|---|
+| `NOT PAIRED / SEE SETTINGS` | The **Pairing string** setting is empty | Paste the line from `/busybar link` |
+| `BAD PAIRING / …` | The setting holds no token or no server | Copy the whole line again |
+| `TLS AUTO / NOT SUPPORTED` | The string ends in `#sha256=`, from `Tls: auto` | Set `Tls` to `keystore`, or `off` behind a TLS reverse proxy, and link again |
+| `NO SERVER / RETRYING` | Every poll fails | See below |
+| `NO SERVER / NO WI-FI` | The Bar is offline | Check its Wi-Fi |
+| `TLS FAILED / CHECK CERT` | The Bar rejected the server's certificate | Use a certificate from a public authority for that exact name |
+| `UPDATE VANE / SERVER TOO OLD` | The plugin that serves the Bar has no poll mode; behind Velocity that is vane-velocity | Update it |
+| `TOKEN REJECTED / RUN /BUSYBAR LINK` | The token was revoked or replaced | Run `/busybar link` and paste the new line |
+| `SERVER OFF / WAITING...` | Connected; the Minecraft server is stopped | Nothing; it updates when the server starts |
+
+For `NO SERVER / RETRYING`, first check the server from any computer: `curl -s -o /dev/null -w "%{http_code}\n" https://mc.example.com/events` should print `401`.
+
+- **`401`, the Bar still fails:** look at the pairing string. Behind a reverse proxy it must be `<token>@mc.example.com`, without `http://` or `:9123`. If it has them, the server's `PublicUrl` lacks `https://`; fix it, restart, and link again. Otherwise the home router may not reach its own public address from inside: open the URL from a phone on the Bar's Wi-Fi.
+- **`502`:** the reverse proxy reaches nothing. The plugin, or the Velocity proxy, is down or still serving HTTPS (`Tls` must be `off` behind the reverse proxy).
+- **Timeout:** port 443 is not forwarded to the server.
+
 ## How it differs from the bridge
 
 The Bar's firmware (tested on 1.3.1, API 27.14.0) shapes a few choices; see the comments in `src/stream.ts` and `src/png.ts`:
