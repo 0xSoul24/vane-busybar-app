@@ -20,9 +20,9 @@
   "devDependencies": {
     "@busy-app/cli": "^0.6.0",
     "typescript": "~7.0.2",
-    "vite": "8.3.5"
+    "vite": "8.4.1"
   },
   "dependencies": {
-    "@busy-app/busy-lib": "^0.21.1"
+    "@busy-app/busy-lib": "^1.0.1"
   }
 }
