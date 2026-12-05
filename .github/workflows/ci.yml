@@ -19,12 +19,13 @@ jobs:
         with:
           node-version-file: .nvmrc
 
+      # Bun only runs the tests; npm installs and builds, as the Apps Catalog does.
       - uses: oven-sh/setup-bun@v2
 
-      - run: bun install --frozen-lockfile
+      - run: npm ci
 
-      - run: bun run typecheck
+      - run: npm run typecheck
 
-      - run: bun run test
+      - run: npm run test
 
-      - run: bun run build
+      - run: npm run build
