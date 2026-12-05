@@ -55,4 +55,4 @@ The screen names the problem:
 
 MIT. Minecraft is a trademark of Mojang Synergies AB; this app is not affiliated with or endorsed by Mojang or Microsoft.
 
-Detailed server setup (Caddy, Velocity), troubleshooting and building from source: see [DEVELOPMENT.md](https://github.com/0xSoul24/vane-busybar/blob/master/DEVELOPMENT.md).
+Detailed server setup (Caddy, Velocity), troubleshooting and building from source: see [DEVELOPMENT.md](https://github.com/0xSoul24/vane-busybar-app/blob/master/DEVELOPMENT.md).
