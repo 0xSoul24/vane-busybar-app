@@ -77,14 +77,14 @@ The Bar's firmware (tested on 1.3.1, API 27.14.0) shapes a few choices; see the 
 
 ```sh
 npm install
-npm run build         # build the app into dist/app.0xsoul.vane-busybar.tgz
+npm run build         # build the app into dist/io.github.0xsoul24.vane-busybar.tgz
 npm run app:install   # install it on the BUSY Bar connected over USB
 npm run app:run       # launch the installed app
 ```
 
 Dependencies are installed with npm: the BUSY Bar Apps Catalog builds from `package-lock.json` and does not accept `bun.lock`. The tests run with [Bun](https://bun.sh), which needs no lock file of its own. When dependencies change, regenerate the lock from scratch (`rm -rf node_modules package-lock.json && npm install`), so that it lists every platform's optional packages and `npm ci` accepts it.
 
-The app's id is `app.0xsoul.vane-busybar`, set in `src/appmeta/manifest.json`. An id is `<namespace>.<app>`, at most 32 characters, made of Latin letters, digits, underscores, dashes, and dots, and not starting with a dot. If yours still says `app.example`, change it to your own namespace before publishing.
+The app's id is `io.github.0xsoul24.vane-busybar`, set in `src/appmeta/manifest.json`. An id is `<namespace>.<app>`, at most 32 characters, made of Latin letters, digits, underscores, dashes, and dots, and not starting with a dot. If yours still says `app.example`, change it to your own namespace before publishing.
 
 ## Layout
 
@@ -138,8 +138,8 @@ Use `short` as the default action for a button press: it fires once, after a nor
 
 | Command | Description |
 | --- | --- |
-| `npm run build` | empties `dist/` and builds the package into `dist/app.0xsoul.vane-busybar.tgz` |
-| `npm run build -- --emit dir` | leaves the `app.0xsoul.vane-busybar/` folder instead of the `.tgz` |
+| `npm run build` | empties `dist/` and builds the package into `dist/io.github.0xsoul24.vane-busybar.tgz` |
+| `npm run build -- --emit dir` | leaves the `io.github.0xsoul24.vane-busybar/` folder instead of the `.tgz` |
 | `npm run build -- --emit both` | leaves the folder and the `.tgz` |
 | `npm run build -- --out <path>` | builds into `<path>` instead, replacing only this app's package there |
 | `npm run build -- --tgz-name <name>` | names the `.tgz`, e.g. `"{id}-{version}.tgz"` |
@@ -148,7 +148,7 @@ Use `short` as the default action for a button press: it fires once, after a nor
 | `npm run build -- --addr <host>` | sets the BUSY Bar address the app connects to, `localhost` by default |
 | `npm run typecheck` | type-checks the app |
 | `npm run test` | runs the tests in `tests/` with Bun, off the device |
-| `npm run app:install` | installs `dist/app.0xsoul.vane-busybar.tgz` on the BUSY Bar; build it first with `npm run build` |
+| `npm run app:install` | installs `dist/io.github.0xsoul24.vane-busybar.tgz` on the BUSY Bar; build it first with `npm run build` |
 | `npm run app:uninstall` | removes the app from the BUSY Bar, keeping its settings |
 | `npm run app:run` | launches the installed app |
 | `npm run app:stop` | quits the running app |
@@ -166,17 +166,17 @@ The package folder is named after the app id:
 
 ```
 dist/
-└── app.0xsoul.vane-busybar/
+└── io.github.0xsoul24.vane-busybar/
     ├── appmeta/manifest.json
     ├── scripts/main.js
     └── images/ animations/ sounds/ resources/
 ```
 
-By default the build packs that folder into `dist/app.0xsoul.vane-busybar.tgz`, with the folder itself at the root of the archive, and removes the folder; `--emit dir` keeps only the folder, `--emit both` keeps both. `--tgz-name` gives the archive another name; `{id}` and `{version}` in it are replaced with the manifest values.
+By default the build packs that folder into `dist/io.github.0xsoul24.vane-busybar.tgz`, with the folder itself at the root of the archive, and removes the folder; `--emit dir` keeps only the folder, `--emit both` keeps both. `--tgz-name` gives the archive another name; `{id}` and `{version}` in it are replaced with the manifest values.
 
 ## Releasing
 
-Pushing a git tag matching the manifest `version` (e.g. `0.1.0`) builds the app and attaches `app.0xsoul.vane-busybar-<version>.tgz` to a GitHub release. The release notes open with the app's name, id, version and API version. The release fails when the tag differs from the manifest `version`.
+Pushing a git tag matching the manifest `version` (e.g. `0.1.0`) builds the app and attaches `io.github.0xsoul24.vane-busybar-<version>.tgz` to a GitHub release. The release notes open with the app's name, id, version and API version. The release fails when the tag differs from the manifest `version`.
 
 ## Manifest
 

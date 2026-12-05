@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Instructions for AI coding agents working on `Vane Busy Bar` (`app.0xsoul.vane-busybar`), a JavaScript application for the BUSY Bar. [README.md](./README.md) is the app's page in the BUSY Bar Apps Catalog; see [DEVELOPMENT.md](./DEVELOPMENT.md) for the build, packaging and manifest reference.
+Instructions for AI coding agents working on `Vane Busy Bar` (`io.github.0xsoul24.vane-busybar`), a JavaScript application for the BUSY Bar. [README.md](./README.md) is the app's page in the BUSY Bar Apps Catalog; see [DEVELOPMENT.md](./DEVELOPMENT.md) for the build, packaging and manifest reference.
 
 Dependencies are installed with npm: the Apps Catalog builds from `package-lock.json` and does not accept `bun.lock`. Bun only runs the tests.
 
